@@ -3,74 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEET MindMap Pro</title>
+  <title>NEET MindMap Study</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090d16;
-      --bg-card: rgba(255, 255, 255, 0.05);
-      --bg-card-hover: rgba(255, 255, 255, 0.09);
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --glass: rgba(15, 23, 42, 0.78);
-      --pill-bg: rgba(255, 255, 255, 0.07);
+      /* Eye-Comfort Dark Study Theme */
+      --bg: #131720;
+      --bg-card: #1c2230;
+      --bg-card-active: #232b3d;
+      --border: #2a3346;
+      --text: #dce3ec;
+      --text-muted: #8c98ad;
+      --pill-bg: #232b3d;
       --accent: #6366f1;
+      --topbar: rgba(19, 23, 32, 0.94);
     }
 
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.88);
-      --bg-card-hover: #ffffff;
-      --border: rgba(15, 23, 42, 0.09);
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --glass: rgba(255, 255, 255, 0.85);
-      --pill-bg: rgba(15, 23, 42, 0.06);
+    [data-theme="paper"] {
+      /* Warm Kindle/NCERT Paper Study Theme (Zero Glare) */
+      --bg: #efeae0;
+      --bg-card: #f8f5ed;
+      --bg-card-active: #ede7da;
+      --border: #d7cfc0;
+      --text: #2c2924;
+      --text-muted: #6f685c;
+      --pill-bg: #e6dfd1;
       --accent: #4f46e5;
+      --topbar: rgba(239, 234, 224, 0.95);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Ambient Background Glows */
-    .glow-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .glow-1, .glow-2 {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.22;
-    }
-    .glow-1 { width: 280px; height: 280px; background: #10b981; top: -80px; right: -60px; }
-    .glow-2 { width: 300px; height: 300px; background: #6366f1; bottom: -100px; left: -80px; }
-
-    /* Screen System with Smooth Transitions */
     .screen {
       position: fixed;
       inset: 0;
-      z-index: 1;
       overflow-y: auto;
       padding: 18px 16px 32px;
       opacity: 0;
       pointer-events: none;
-      transform: translateX(28px);
-      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(24px);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .screen.active {
       opacity: 1;
@@ -95,70 +78,71 @@
     }
     .greeting small {
       display: block;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text-muted);
-      letter-spacing: 0.4px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
     }
     .greeting h1 {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 800;
       margin-top: 2px;
-      background: linear-gradient(135deg, var(--text), #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
     }
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text);
-      font-size: 17px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn:active { transform: scale(0.95); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 16px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      transition: transform 0.15s ease;
     }
-    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn:active { transform: scale(0.93); }
 
-    /* Search Bar */
-    .search-box {
-      position: relative;
-      margin-bottom: 22px;
-    }
+    /* Search */
+    .search-box { position: relative; margin-bottom: 22px; }
     .search-box input {
       width: 100%;
-      padding: 14px 16px 14px 44px;
-      border-radius: 16px;
+      padding: 13px 16px 13px 42px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text);
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
       outline: none;
-      backdrop-filter: blur(16px);
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .search-box input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-    }
+    .search-box input:focus { border-color: var(--accent); }
     .search-icon {
       position: absolute;
-      left: 15px;
+      left: 14px;
       top: 50%;
       transform: translateY(-50%);
-      font-size: 16px;
-      opacity: 0.65;
+      opacity: 0.6;
     }
 
     .section-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.8px;
@@ -166,92 +150,50 @@
       margin-bottom: 12px;
     }
 
-    /* Subject Cards */
-    .subject-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    /* Calm Subject Cards */
+    .subject-grid { display: flex; flex-direction: column; gap: 12px; }
     .subject-card {
-      position: relative;
-      overflow: hidden;
-      padding: 20px;
-      border-radius: 22px;
+      padding: 18px;
+      border-radius: 18px;
       border: 1px solid var(--border);
       background: var(--bg-card);
-      backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.2s ease;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .subject-card:active { transform: scale(0.97); }
-    .subject-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      opacity: 0.14;
-      pointer-events: none;
-    }
-    .subject-card.bio::before { background: linear-gradient(135deg, #10b981, #06b6d4); }
-    .subject-card.chem::before { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
-    .subject-card.phy::before { background: linear-gradient(135deg, #f59e0b, #ef4444); }
-
-    .sub-left {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      position: relative;
-      z-index: 1;
-    }
+    .subject-card:active { transform: scale(0.98); background: var(--bg-card-active); }
+    .sub-left { display: flex; align-items: center; gap: 14px; }
     .sub-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
-      font-size: 26px;
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      font-size: 23px;
     }
-    .bio .sub-icon { background: linear-gradient(135deg, #10b981, #059669); }
-    .chem .sub-icon { background: linear-gradient(135deg, #8b5cf6, #db2777); }
-    .phy .sub-icon { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+    .bio .sub-icon { background: rgba(16, 185, 129, 0.15); }
+    .chem .sub-icon { background: rgba(139, 92, 246, 0.15); }
+    .phy .sub-icon { background: rgba(245, 158, 11, 0.15); }
 
-    .sub-info h2 { font-size: 18px; font-weight: 800; }
-    .sub-info p { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+    .sub-info h2 { font-size: 17px; font-weight: 700; }
+    .sub-info p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .sub-arrow { color: var(--text-muted); font-size: 16px; }
 
-    .sub-arrow {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: var(--pill-bg);
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Subject Screen Header & Segmented Tabs */
-    .nav-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .nav-title { font-size: 20px; font-weight: 800; }
+    /* Subject Screen */
+    .nav-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .nav-title { font-size: 19px; font-weight: 800; }
 
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding: 5px;
-      border-radius: 16px;
+      border-radius: 14px;
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .tab {
       border: none;
@@ -260,49 +202,41 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
-      padding: 10px 0;
-      border-radius: 12px;
+      padding: 9px 0;
+      border-radius: 10px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
     .tab.active {
       background: var(--accent);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.38);
+      color: #ffffff;
     }
 
-    /* Chapter Cards */
-    .chapter-list {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
+    /* Chapters */
+    .chapter-list { display: flex; flex-direction: column; gap: 10px; }
     .chapter-card {
-      padding: 15px 16px;
-      border-radius: 18px;
+      padding: 14px 15px;
+      border-radius: 15px;
       border: 1px solid var(--border);
       background: var(--bg-card);
-      backdrop-filter: blur(12px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.16s ease, background 0.16s ease;
     }
-    .chapter-card:active { transform: scale(0.97); background: var(--bg-card-hover); }
-    .ch-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .chapter-card:active { transform: scale(0.98); background: var(--bg-card-active); }
+    .ch-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .ch-num {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--pill-bg);
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 700;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      color: #818cf8;
+      color: var(--text-muted);
     }
     .ch-text { min-width: 0; }
     .ch-title {
@@ -312,26 +246,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .ch-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .badge {
-      padding: 2px 7px;
-      border-radius: 6px;
+    .ch-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .open-pill {
+      padding: 6px 11px;
+      border-radius: 10px;
       background: var(--pill-bg);
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .play-pill {
-      padding: 7px 12px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
@@ -339,22 +259,21 @@
 
     .empty-state {
       text-align: center;
-      padding: 48px 20px;
+      padding: 44px 20px;
       color: var(--text-muted);
       font-size: 14px;
     }
-    .empty-state span { display: block; font-size: 40px; margin-bottom: 10px; }
+    .empty-state span { display: block; font-size: 36px; margin-bottom: 8px; }
 
-    /* Mind Map Fullscreen Viewer */
+    /* Mind Map Viewer */
     .map-topbar {
-      height: 58px;
+      height: 56px;
       padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--glass);
-      backdrop-filter: blur(14px);
+      background: var(--topbar);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -362,7 +281,7 @@
     .map-title-wrap { min-width: 0; }
     .map-title {
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -371,28 +290,19 @@
     .map-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .chip-btn {
       border: 1px solid var(--border);
-      background: var(--pill-bg);
+      background: var(--bg-card);
       color: var(--text);
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 700;
-      padding: 7px 10px;
-      border-radius: 10px;
+      padding: 6px 9px;
+      border-radius: 9px;
       cursor: pointer;
     }
-    .chip-btn:active { transform: scale(0.94); }
+    .chip-btn.on { border-color: var(--accent); }
 
-    .frame-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-    }
-    #mapFrame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    .frame-wrap { position: relative; flex: 1; width: 100%; }
+    #mapFrame { width: 100%; height: 100%; border: none; display: block; }
     .loader {
       position: absolute;
       inset: 0;
@@ -400,56 +310,37 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--bg);
       z-index: 2;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
     .loader.hidden { opacity: 0; pointer-events: none; }
     .spinner {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       border: 3px solid var(--border);
-      border-top-color: #818cf8;
+      border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-
-    .tip-pill {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(15, 23, 42, 0.78);
-      color: #e2e8f0;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
-  <div class="glow-bg">
-    <div class="glow-1"></div>
-    <div class="glow-2"></div>
-  </div>
-
-  <!-- SCREEN 1: HOME DASHBOARD -->
+  <!-- HOME SCREEN -->
   <section id="homeScreen" class="screen active">
     <div class="header">
       <div class="greeting">
-        <small>NEET Smart Revision</small>
+        <small>NEET Eye-Comfort Study</small>
         <h1 id="userName">Hey Aspirant 👋</h1>
       </div>
-      <button class="icon-btn" id="themeBtn" title="Switch Theme">☀️</button>
+      <button class="mode-btn" id="themeBtn" onclick="toggleTheme()">📖 Paper</button>
     </div>
 
     <div class="search-box">
       <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="Search any NEET chapter (e.g. Cell, Motion)..." />
+      <input type="text" id="searchInput" placeholder="Search chapter (Cell, Bonding, Motion)..." />
     </div>
 
     <div id="searchSection" style="display:none;">
@@ -458,17 +349,17 @@
     </div>
 
     <div id="subjectsSection">
-      <div class="section-title">Choose Subject</div>
+      <div class="section-title">Subjects</div>
       <div class="subject-grid">
         <div class="subject-card bio" onclick="openSubject('bio')">
           <div class="sub-left">
             <div class="sub-icon">🧬</div>
             <div class="sub-info">
               <h2>Biology</h2>
-              <p id="count-bio">Loading chapters...</p>
+              <p id="count-bio">Loading...</p>
             </div>
           </div>
-          <div class="sub-arrow">➜</div>
+          <div class="sub-arrow">›</div>
         </div>
 
         <div class="subject-card chem" onclick="openSubject('chem')">
@@ -476,10 +367,10 @@
             <div class="sub-icon">⚗️</div>
             <div class="sub-info">
               <h2>Chemistry</h2>
-              <p id="count-chem">Loading chapters...</p>
+              <p id="count-chem">Loading...</p>
             </div>
           </div>
-          <div class="sub-arrow">➜</div>
+          <div class="sub-arrow">›</div>
         </div>
 
         <div class="subject-card phy" onclick="openSubject('phy')">
@@ -487,16 +378,16 @@
             <div class="sub-icon">⚡</div>
             <div class="sub-info">
               <h2>Physics</h2>
-              <p id="count-phy">Loading chapters...</p>
+              <p id="count-phy">Loading...</p>
             </div>
           </div>
-          <div class="sub-arrow">➜</div>
+          <div class="sub-arrow">›</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- SCREEN 2: SUBJECT CHAPTERS -->
+  <!-- SUBJECT SCREEN -->
   <section id="subjectScreen" class="screen">
     <div class="nav-bar">
       <button class="icon-btn" onclick="goBack()">←</button>
@@ -512,29 +403,28 @@
     <div id="chapterList" class="chapter-list"></div>
   </section>
 
-  <!-- SCREEN 3: INTERACTIVE MIND MAP VIEWER -->
+  <!-- INTERACTIVE MIND MAP SCREEN -->
   <section id="mapScreen" class="screen map-screen">
     <div class="map-topbar">
       <div class="map-left">
-        <button class="icon-btn" style="width:36px;height:36px;" onclick="goBack()">←</button>
+        <button class="icon-btn" style="width:34px;height:34px;" onclick="goBack()">←</button>
         <div class="map-title-wrap">
           <div class="map-title" id="mapTitle">Chapter</div>
-          <div class="map-sub" id="mapSub">Biology • Class 11</div>
+          <div class="map-sub" id="mapSub">Tap word to expand</div>
         </div>
       </div>
       <div class="map-actions">
-        <button class="chip-btn" id="mapThemeBtn" onclick="toggleMapTheme()">🎨 Cards</button>
-        <button class="chip-btn" id="mapLayoutBtn" onclick="toggleMapLayout()">🔀 Tree</button>
+        <button class="chip-btn on" id="focusBtn" onclick="toggleFocus()">🎯 Focus: ON</button>
+        <button class="chip-btn" id="mapThemeBtn" onclick="toggleTheme()">📖</button>
       </div>
     </div>
 
     <div class="frame-wrap">
       <div class="loader" id="mapLoader">
         <div class="spinner"></div>
-        <div style="font-size:13px;font-weight:600;color:var(--text-muted);">Building Interactive Mind Map...</div>
+        <div style="font-size:12.5px;color:var(--text-muted);">Opening Mind Map...</div>
       </div>
       <iframe id="mapFrame" title="Interactive Mind Map"></iframe>
-      <div class="tip-pill">👆 Click node to Expand / Collapse • Pinch to Zoom</div>
     </div>
   </section>
 
@@ -546,9 +436,8 @@
     let activeSubject = 'bio';
     let activeClass = 'all';
     let activeChapter = null;
-    let mapStyle = 'cards';
-    let mapLayout = 'tree';
-    let appTheme = 'dark';
+    let studyTheme = 'dark'; // 'dark' (Eye-care charcoal) or 'paper' (Warm NCERT paper)
+    let focusMode = true;
 
     const SUB_META = {
       bio: { label: '🧬 Biology', name: 'Biology' },
@@ -564,37 +453,55 @@
       return String(s).replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    // Init Telegram Mini App
+    // Listen for haptic requests from mind map iframe
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'haptic') haptic('light');
+    });
+
     if (tg) {
       tg.ready();
       tg.expand();
       if (tg.initDataUnsafe?.user?.first_name) {
         document.getElementById('userName').textContent = `Hey ${tg.initDataUnsafe.user.first_name} 👋`;
       }
-      if (tg.colorScheme === 'light') setAppTheme('light');
-      else setAppTheme('dark');
-
       tg.BackButton.onClick(() => goBack());
+      applyTheme('dark');
     }
 
-    function setAppTheme(mode) {
-      appTheme = mode;
+    function applyTheme(mode) {
+      studyTheme = mode;
       document.documentElement.setAttribute('data-theme', mode);
-      document.getElementById('themeBtn').textContent = mode === 'dark' ? '☀️' : '🌙';
+      document.getElementById('themeBtn').textContent = mode === 'dark' ? '📖 Paper' : '🌙 Dark';
+      document.getElementById('mapThemeBtn').textContent = mode === 'dark' ? '📖' : '🌙';
       if (tg) {
         try {
-          const bg = mode === 'dark' ? '#090d16' : '#f1f5f9';
+          const bg = mode === 'dark' ? '#131720' : '#efeae0';
           tg.setHeaderColor(bg);
           tg.setBackgroundColor(bg);
         } catch {}
       }
-      if (currentScreen === 'map' && activeChapter) loadMapIframe();
+      const frame = document.getElementById('mapFrame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'scheme', value: mode }, '*');
+      }
     }
 
-    document.getElementById('themeBtn').addEventListener('click', () => {
+    function toggleTheme() {
       haptic('light');
-      setAppTheme(appTheme === 'dark' ? 'light' : 'dark');
-    });
+      applyTheme(studyTheme === 'dark' ? 'paper' : 'dark');
+    }
+
+    function toggleFocus() {
+      haptic('light');
+      focusMode = !focusMode;
+      const btn = document.getElementById('focusBtn');
+      btn.textContent = focusMode ? '🎯 Focus: ON' : '🎯 Focus: OFF';
+      btn.classList.toggle('on', focusMode);
+      const frame = document.getElementById('mapFrame');
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'focus', value: focusMode }, '*');
+      }
+    }
 
     function showScreen(name) {
       document.querySelectorAll('.screen').forEach((el) => el.classList.remove('active'));
@@ -620,18 +527,14 @@
       try {
         const res = await fetch('/api/chapters');
         chapters = await res.json();
-        updateCounts();
+        ['bio', 'chem', 'phy'].forEach((sub) => {
+          const c = chapters.filter((x) => x.subject === sub).length;
+          document.getElementById('count-' + sub).textContent =
+            c === 1 ? '1 Mind Map' : `${c} Mind Maps`;
+        });
       } catch (e) {
         console.error(e);
       }
-    }
-
-    function updateCounts() {
-      ['bio', 'chem', 'phy'].forEach((sub) => {
-        const c = chapters.filter((x) => x.subject === sub).length;
-        document.getElementById('count-' + sub).textContent =
-          c === 1 ? '1 Interactive Mind Map' : `${c} Interactive Mind Maps`;
-      });
     }
 
     function openSubject(sub) {
@@ -662,13 +565,10 @@
             <div class="ch-num">${String(idx + 1).padStart(2, '0')}</div>
             <div class="ch-text">
               <div class="ch-title">${esc(ch.title)}</div>
-              <div class="ch-meta">
-                <span class="badge">Class ${esc(ch.classNum)}</span>
-                <span>• ${ch.topics || 1} Main Topics</span>
-              </div>
+              <div class="ch-meta">Class ${esc(ch.classNum)} • ${ch.topics || 1} Main Branches</div>
             </div>
           </div>
-          <div class="play-pill">Open 🧠</div>
+          <div class="open-pill">Study →</div>
         </div>
       `;
     }
@@ -677,35 +577,24 @@
       const list = chapters.filter(
         (c) => c.subject === activeSubject && (activeClass === 'all' || c.classNum === activeClass)
       );
-      const container = document.getElementById('chapterList');
+      const box = document.getElementById('chapterList');
       if (!list.length) {
-        container.innerHTML = `<div class="empty-state"><span>📭</span>Abhi is section me koi Mind Map nahi hai.<br/>Jaldi upload hoga!</div>`;
+        box.innerHTML = `<div class="empty-state"><span>📭</span>Abhi is class me koi chapter nahi hai.</div>`;
         return;
       }
-      container.innerHTML = list.map((ch, i) => chapterCardHTML(ch, i)).join('');
+      box.innerHTML = list.map((ch, i) => chapterCardHTML(ch, i)).join('');
     }
 
-    // Live Search on Home Screen
     document.getElementById('searchInput').addEventListener('input', (e) => {
       const q = e.target.value.trim().toLowerCase();
-      const searchSec = document.getElementById('searchSection');
-      const subSec = document.getElementById('subjectsSection');
-      const resultsBox = document.getElementById('searchResults');
-
-      if (!q) {
-        searchSec.style.display = 'none';
-        subSec.style.display = 'block';
-        return;
-      }
-      searchSec.style.display = 'block';
-      subSec.style.display = 'none';
+      document.getElementById('searchSection').style.display = q ? 'block' : 'none';
+      document.getElementById('subjectsSection').style.display = q ? 'none' : 'block';
+      if (!q) return;
 
       const matches = chapters.filter((c) => c.title.toLowerCase().includes(q));
-      if (!matches.length) {
-        resultsBox.innerHTML = `<div class="empty-state"><span>🔍</span>"${esc(q)}" ke liye koi chapter nahi mila.</div>`;
-      } else {
-        resultsBox.innerHTML = matches.map((ch, i) => chapterCardHTML(ch, i)).join('');
-      }
+      document.getElementById('searchResults').innerHTML = matches.length
+        ? matches.map((ch, i) => chapterCardHTML(ch, i)).join('')
+        : `<div class="empty-state"><span>🔍</span>"${esc(q)}" nahi mila.</div>`;
     });
 
     function openMindMap(id) {
@@ -718,30 +607,12 @@
       document.getElementById('mapTitle').textContent = ch.title;
       document.getElementById('mapSub').textContent = `${SUB_META[ch.subject].name} • Class ${ch.classNum}`;
       showScreen('map');
-      loadMapIframe();
-    }
 
-    function loadMapIframe() {
       const loader = document.getElementById('mapLoader');
       const frame = document.getElementById('mapFrame');
       loader.classList.remove('hidden');
-
-      frame.onload = () => setTimeout(() => loader.classList.add('hidden'), 250);
-      frame.src = `/mindmap/${encodeURIComponent(activeChapter.id)}?theme=${mapStyle}&layout=${mapLayout}&scheme=${appTheme}`;
-    }
-
-    function toggleMapTheme() {
-      haptic('light');
-      mapStyle = mapStyle === 'cards' ? 'classic' : 'cards';
-      document.getElementById('mapThemeBtn').textContent = mapStyle === 'cards' ? '🎨 Cards' : '🎨 Classic';
-      loadMapIframe();
-    }
-
-    function toggleMapLayout() {
-      haptic('light');
-      mapLayout = mapLayout === 'tree' ? 'two-sided' : 'tree';
-      document.getElementById('mapLayoutBtn').textContent = mapLayout === 'tree' ? '🔀 Tree' : '🔀 2-Side';
-      loadMapIframe();
+      frame.onload = () => setTimeout(() => loader.classList.add('hidden'), 150);
+      frame.src = `/mindmap/${encodeURIComponent(ch.id)}?scheme=${studyTheme}&focus=${focusMode ? 1 : 0}`;
     }
 
     fetchChapters();
