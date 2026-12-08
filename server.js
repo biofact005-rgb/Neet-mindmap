@@ -13,7 +13,7 @@ const ADMIN_IDS = (process.env.ADMIN_IDS || '')
   .filter(Boolean);
 
 if (!BOT_TOKEN) {
-  console.error('❌ BOT_TOKEN missing in .env file!');
+  console.error('❌ BOT_TOKEN missing in Environment Variables!');
   process.exit(1);
 }
 
@@ -23,18 +23,18 @@ const SUBJECTS = {
   phy: { name: '⚡ Physics', short: 'Physics' },
 };
 
-// ---------------- STORAGE (JSON File) ----------------
+// ---------------- STORAGE ----------------
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'chapters.json');
-
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// 3 Demo Chapters (Bio, Chem, Phy) taaki pehli baar app kholte hi mast dikhe!
 const SAMPLE_CHAPTERS = [
   {
-    id: 'demo_cell',
+    id: 'demo_bio_cell',
     subject: 'bio',
     classNum: '11',
-    title: 'Cell: The Unit of Life (Demo)',
+    title: 'Cell: The Unit of Life',
     content: `# Cell: The Unit of Life
 ## Discovery & Cell Theory
 - **Robert Hooke (1665):** Discovered dead cork cell
@@ -44,34 +44,84 @@ const SAMPLE_CHAPTERS = [
   - *Rudolf Virchow (1855):* Omnis cellula-e cellula
 
 ## Prokaryotic Cell
-- No well-defined nucleus
-- Genetic material is naked (Nucleoid)
+- No well-defined nucleus (Nucleoid)
 - **Plasmids:** Small circular DNA (antibiotic resistance)
-- **Mesosomes:** Infoldings of plasma membrane (respiration, DNA replication)
+- **Mesosomes:** Plasma membrane infoldings (respiration & DNA replication)
 - **Ribosomes:** 70S (50S + 30S)
 
-## Eukaryotic Cell Organelles
+## Eukaryotic Organelles
 ### Mitochondria
-- **Powerhouse of cell** (Site of aerobic respiration & ATP)
-- Double membrane-bound
-- Inner membrane folds = **Cristae**
-- Matrix has circular DNA + **70S ribosomes**
-
-### Chloroplast (Plastids)
-- Double membrane-bound
-- **Thylakoids** stacked like coins = **Grana** (Light reaction)
+- **Powerhouse of cell** (ATP synthesis)
+- Double membrane bound, inner folds = **Cristae**
+- Matrix has circular DNA & **70S ribosomes**
+### Chloroplast
+- **Grana (Thylakoids):** Light reaction
 - **Stroma:** Dark reaction (RuBisCO enzyme)
-
 ### Endomembrane System
-- **ER (RER & SER):** Protein & Lipid synthesis
+- **ER:** RER (Proteins), SER (Lipids)
 - **Golgi Apparatus:** Packaging, glycoproteins & glycolipids
-- **Lysosomes:** Suicidal bags (Hydrolytic enzymes at acidic pH)
-- **Vacuoles:** Bound by **Tonoplast** (up to 90% volume in plants)
+- **Lysosomes:** Suicidal bags (Acidic hydrolytic enzymes)
+- **Vacuole:** Bound by **Tonoplast**`,
+  },
+  {
+    id: 'demo_chem_bond',
+    subject: 'chem',
+    classNum: '11',
+    title: 'Chemical Bonding & Molecular Structure',
+    content: `# Chemical Bonding
+## Types of Bonds
+- **Ionic Bond:** Complete transfer of electrons (High Lattice Energy)
+- **Covalent Bond:** Mutual sharing of electrons
+- **Coordinate Bond:** Shared pair donated by one atom
 
-### Ribosomes
-- Non-membrane bound (Palade particles)
-- Eukaryotes = **80S** (60S + 40S)
-- Site of **Protein Synthesis**`,
+## VSEPR Theory (Shapes)
+- **2 Bond Pairs ($sp$):** Linear ($180^\circ$) — $BeCl_2$
+- **3 Bond Pairs ($sp^2$):** Trigonal Planar ($120^\circ$) — $BF_3$
+- **4 Bond Pairs ($sp^3$):** Tetrahedral ($109.5^\circ$) — $CH_4$
+  - 3 BP + 1 LP = Pyramidal ($NH_3$, $107^\circ$)
+  - 2 BP + 2 LP = Bent/V-shape ($H_2O$, $104.5^\circ$)
+- **5 Bond Pairs ($sp^3d$):** Trigonal Bipyramidal — $PCl_5$
+- **6 Bond Pairs ($sp^3d^2$):** Octahedral — $SF_6$
+
+## Molecular Orbital Theory (MOT)
+- **Bond Order:** $BO = \\frac{N_b - N_a}{2}$
+- $BO > 0$ means molecule exists & is stable
+- **Paramagnetic:** Unpaired electrons (e.g., $O_2$, $B_2$)
+- **Diamagnetic:** All paired electrons (e.g., $N_2$)
+
+## Hydrogen Bonding
+- Formed with highly electronegative **F, O, N**
+- **Intermolecular:** Increases Boiling Point ($H_2O$, $HF$)
+- **Intramolecular:** Decreases Boiling Point (o-Nitrophenol)`,
+  },
+  {
+    id: 'demo_phy_lom',
+    subject: 'phy',
+    classNum: '11',
+    title: 'Laws of Motion',
+    content: `# Laws of Motion
+## Newton's Three Laws
+### First Law (Law of Inertia)
+- Body maintains rest or uniform motion unless external force acts
+- **Types:** Inertia of Rest, Motion, Direction
+### Second Law
+- Rate of change of momentum is proportional to applied force
+- **Formula:** $F = \\frac{dp}{dt} = ma$
+- **Impulse:** $J = F \\cdot \\Delta t = \\Delta p$
+### Third Law
+- Action & Reaction are equal and opposite
+- Always act on **two different bodies**
+
+## Friction
+- Opposes relative sliding motion
+- **Static Friction:** Self-adjusting, $f_s \\le \\mu_s N$
+- **Kinetic Friction:** Constant, $f_k = \\mu_k N$
+- **Angle of Repose:** $\\tan\\theta = \\mu_s$
+
+## Circular Motion Dynamics
+- **Centripetal Force:** $F_c = \\frac{mv^2}{r} = m\\omega^2 r$
+- **Level Road Max Speed:** $v_{max} = \\sqrt{\\mu rg}$
+- **Banked Road (No Friction):** $v = \\sqrt{rg \\tan\\theta}$`,
   },
 ];
 
@@ -95,304 +145,108 @@ function isAdmin(userId) {
   return ADMIN_IDS.includes(String(userId));
 }
 
-function escapeHtml(str = '') {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+function countTopics(md = '') {
+  const matches = md.match(/^##\s+/gm);
+  return matches ? matches.length : 1;
 }
 
-// ---------------- EXPRESS SERVER (MINI APP) ----------------
+// ---------------- EXPRESS SERVER ----------------
 const app = express();
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/', (req, res) => {
-  res.send('✅ NEET Interactive Mind Map Bot Server is Live!');
+// API: All Chapters List (Lightweight JSON for Mini App UI)
+app.get('/api/chapters', (req, res) => {
+  const chapters = loadChapters().map((ch) => ({
+    id: ch.id,
+    subject: ch.subject,
+    classNum: ch.classNum,
+    title: ch.title,
+    topics: countTopics(ch.content),
+  }));
+  res.json(chapters);
 });
 
-// Raw Markdown API for Markmap
+// API: Single Chapter Raw Markdown for Markmap
 app.get('/api/mindmap/:id', (req, res) => {
-  const chapters = loadChapters();
-  const chapter = chapters.find((c) => c.id === req.params.id);
+  const chapter = loadChapters().find((c) => c.id === req.params.id);
   if (!chapter) return res.status(404).send('# Chapter Not Found');
 
   let md = chapter.content.trim();
-  // Auto-add foldLevel so topics start folded like NotebookLM and expand on click
   if (!md.startsWith('---')) {
     md = `---\nmarkmap:\n  foldLevel: 2\n---\n\n${md}`;
   }
-
   res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache');
   res.send(md);
 });
 
-// Interactive Mini App Page
+// Pure Full-Bleed Mind Map Canvas (Loaded inside Mini App Viewer)
 app.get('/mindmap/:id', (req, res) => {
-  const chapters = loadChapters();
-  const chapter = chapters.find((c) => c.id === req.params.id);
-  if (!chapter) {
-    return res.status(404).send('<h2 style="font-family:sans-serif;text-align:center;margin-top:40px;">❌ Mind Map nahi mila!</h2>');
-  }
+  const chapter = loadChapters().find((c) => c.id === req.params.id);
+  if (!chapter) return res.status(404).send('Mind map not found');
 
   const theme = req.query.theme === 'classic' ? 'classic' : 'cards';
   const layout = req.query.layout === 'two-sided' ? 'two-sided' : 'tree';
-  const nextTheme = theme === 'cards' ? 'classic' : 'cards';
-  const nextLayout = layout === 'tree' ? 'two-sided' : 'tree';
-  const subName = SUBJECTS[chapter.subject]?.short || chapter.subject;
+  const scheme = req.query.scheme === 'light' ? 'light' : 'dark';
+  const bg = scheme === 'light' ? '#f8fafc' : '#090d16';
 
-  const html = `<!DOCTYPE html>
+  res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>${escapeHtml(chapter.title)} - NEET Mind Map</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--tg-theme-bg-color, #0f172a);
-      color: var(--tg-theme-text-color, #f8fafc);
-    }
-    .topbar {
-      height: 54px;
-      padding: 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--tg-theme-secondary-bg-color, #1e293b);
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .title-wrap {
-      overflow: hidden;
-    }
-    .title {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .meta {
-      font-size: 11px;
-      opacity: 0.75;
-    }
-    .controls {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .btn {
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--tg-theme-button-color, #3b82f6);
-      color: var(--tg-theme-button-text-color, #ffffff);
-    }
-    .map-container {
-      width: 100%;
-      height: calc(100dvh - 54px);
-      position: relative;
-    }
-    .markmap {
-      width: 100%;
-      height: 100% !important;
-    }
-    .markmap > svg {
-      width: 100%;
-      height: 100%;
-    }
-    .hint {
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      font-size: 11px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.75);
-      color: #e2e8f0;
-      backdrop-filter: blur(6px);
-      pointer-events: none;
-      z-index: 10;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: ${bg}; }
+    .markmap { width: 100%; height: 100% !important; }
+    .markmap > svg { width: 100%; height: 100%; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="title-wrap">
-      <div class="title">🧠 ${escapeHtml(chapter.title)}</div>
-      <div class="meta">${escapeHtml(subName)} • Class ${escapeHtml(chapter.classNum)}</div>
-    </div>
-    <div class="controls">
-      <a class="btn" href="/mindmap/${encodeURIComponent(chapter.id)}?theme=${nextTheme}&layout=${layout}">🎨 ${nextTheme === 'cards' ? 'Cards' : 'Classic'}</a>
-      <a class="btn" href="/mindmap/${encodeURIComponent(chapter.id)}?theme=${theme}&layout=${nextLayout}">🔀 ${nextLayout === 'tree' ? 'Tree' : '2-Side'}</a>
-    </div>
-  </div>
-
-  <div class="map-container">
-    <div
-      class="markmap"
-      data-src="/api/mindmap/${encodeURIComponent(chapter.id)}"
-      data-theme="${theme}"
-      data-layout="${layout}"
-      data-color-scheme="auto"
-      data-toolbar
-      data-math
-    ></div>
-  </div>
-
-  <div class="hint">👆 Topic pe click karke Expand / Collapse karein • Pinch to Zoom</div>
-
-  <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      const tg = window.Telegram.WebApp;
-      tg.ready();
-      tg.expand();
-    }
-  </script>
+  <div
+    class="markmap"
+    data-src="/api/mindmap/${encodeURIComponent(chapter.id)}"
+    data-theme="${theme}"
+    data-layout="${layout}"
+    data-color-scheme="${scheme}"
+    data-toolbar
+    data-math
+  ></div>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@markmap/autoloader@1/+esm"></script>
 </body>
-</html>`;
-
-  res.send(html);
+</html>`);
 });
 
 // ---------------- TELEGRAM BOT ----------------
 const bot = new Telegraf(BOT_TOKEN);
-const adminUploadState = new Map(); // userId -> { subject, classNum }
+const adminUploadState = new Map();
 
-// Helper: Home Keyboard
-function homeKeyboard() {
-  return Markup.inlineKeyboard([
-    [Markup.button.callback('🧬 Biology', 'sub:bio')],
-    [Markup.button.callback('⚗️ Chemistry', 'sub:chem')],
-    [Markup.button.callback('⚡ Physics', 'sub:phy')],
-  ]);
-}
-
-// /start command
+// /start -> Clean Welcome + Direct Mini App Launcher
 bot.start((ctx) => {
   adminUploadState.delete(ctx.from.id);
-  const name = ctx.from.first_name || 'NEET Aspirant';
+  const name = ctx.from.first_name || 'Aspirant';
+  const hasHttps = WEBAPP_URL.startsWith('https://');
+
+  const buttons = hasHttps
+    ? [[Markup.button.webApp('🚀 Open NEET MindMap App', WEBAPP_URL)]]
+    : [[Markup.button.callback('⚠️ WEBAPP_URL HTTPS me set karein', 'noop')]];
+
   return ctx.reply(
-    `👋 Namaste *${name}*!\n\n🧠 *NEET Interactive Mind Map Bot* me swagat hai.\nApna Subject choose karo aur smart revision shuru karo:`,
-    { parse_mode: 'Markdown', ...homeKeyboard() }
+    `👋 Hey *${name}*!\n\n🧠 *NEET Interactive MindMap* ready hai!\n🧬 Biology • ⚗️ Chemistry • ⚡ Physics\n\nNeeche click karke apna interactive study app kholo 👇`,
+    { parse_mode: 'Markdown', ...Markup.inlineKeyboard(buttons) }
   );
 });
 
-// Back to Home
-bot.action('home', async (ctx) => {
-  await ctx.answerCbQuery();
-  return ctx.editMessageText(
-    '📚 Apna *Subject* choose karo:',
-    { parse_mode: 'Markdown', ...homeKeyboard() }
-  );
-});
+bot.action('noop', (ctx) =>
+  ctx.answerCbQuery('Render/Hosting ka HTTPS URL WEBAPP_URL me add karein!', { show_alert: true })
+);
 
-// Step 1: Subject clicked -> Show Class 11 & 12
-bot.action(/^sub:(bio|chem|phy)$/, async (ctx) => {
-  await ctx.answerCbQuery();
-  const sub = ctx.match[1];
-  return ctx.editMessageText(
-    `${SUBJECTS[sub].name}\n\nApni *Class* select karo:`,
-    {
-      parse_mode: 'Markdown',
-      ...Markup.inlineKeyboard([
-        [
-          Markup.button.callback('📘 Class 11', `cls:${sub}:11`),
-          Markup.button.callback('📗 Class 12', `cls:${sub}:12`),
-        ],
-        [Markup.button.callback('⬅️ Back to Subjects', 'home')],
-      ]),
-    }
-  );
-});
-
-// Step 2: Class clicked -> Show Chapters
-bot.action(/^cls:(bio|chem|phy):(11|12)$/, async (ctx) => {
-  await ctx.answerCbQuery();
-  const sub = ctx.match[1];
-  const cls = ctx.match[2];
-
-  const chapters = loadChapters().filter(
-    (c) => c.subject === sub && c.classNum === cls
-  );
-
-  if (chapters.length === 0) {
-    return ctx.editMessageText(
-      `${SUBJECTS[sub].name} • *Class ${cls}*\n\n😔 Abhi isme koi chapter upload nahi hua hai. Jaldi add hoga!`,
-      {
-        parse_mode: 'Markdown',
-        ...Markup.inlineKeyboard([
-          [Markup.button.callback('⬅️ Back', `sub:${sub}`)],
-        ]),
-      }
-    );
-  }
-
-  const buttons = chapters.map((ch) => [
-    Markup.button.callback(`📖 ${ch.title}`, `ch:${ch.id}`),
-  ]);
-  buttons.push([Markup.button.callback('⬅️ Back', `sub:${sub}`)]);
-
-  return ctx.editMessageText(
-    `${SUBJECTS[sub].name} • *Class ${cls}*\n\n👇 Chapter select karo:`,
-    {
-      parse_mode: 'Markdown',
-      ...Markup.inlineKeyboard(buttons),
-    }
-  );
-});
-
-// Step 3: Chapter clicked -> Open Interactive Mind Map Button
-bot.action(/^ch:(.+)$/, async (ctx) => {
-  await ctx.answerCbQuery();
-  const id = ctx.match[1];
-  const chapter = loadChapters().find((c) => c.id === id);
-
-  if (!chapter) {
-    return ctx.editMessageText('❌ Ye chapter ab available nahi hai.', homeKeyboard());
-  }
-
-  const mapUrl = `${WEBAPP_URL}/mindmap/${chapter.id}`;
-  const isHttps = mapUrl.startsWith('https://');
-
-  const buttons = [];
-  if (isHttps) {
-    buttons.push([Markup.button.webApp('🚀 Start Interactive Mind Map', mapUrl)]);
-  } else {
-    buttons.push([Markup.button.callback('⚠️ WEBAPP_URL HTTPS me set karein', 'noop')]);
-  }
-  buttons.push([
-    Markup.button.callback('⬅️ Chapters List', `cls:${chapter.subject}:${chapter.classNum}`),
-  ]);
-
-  return ctx.editMessageText(
-    `🧠 *${chapter.title}*\n📚 ${SUBJECTS[chapter.subject].short} | Class ${chapter.classNum}\n\nNeeche button pe click karke interactive Mind Map kholo (Topics click karne pe expand honge!):`,
-    {
-      parse_mode: 'Markdown',
-      ...Markup.inlineKeyboard(buttons),
-    }
-  );
-});
-
-bot.action('noop', (ctx) => ctx.answerCbQuery('Admin ko .env me HTTPS WEBAPP_URL set karna hoga!', { show_alert: true }));
-
-// ---------------- ADMIN UPLOAD SYSTEM ----------------
+// ---------------- ADMIN UPLOAD (.txt -> Auto MindMap) ----------------
 bot.command('upload', (ctx) => {
-  if (!isAdmin(ctx.from.id)) {
-    return ctx.reply('⛔ Ye command sirf Admin ke liye hai.');
-  }
+  if (!isAdmin(ctx.from.id)) return ctx.reply('⛔ Ye command sirf Admin ke liye hai.');
   adminUploadState.delete(ctx.from.id);
   return ctx.reply(
-    '🛠️ *Admin Upload Mode*\n\nKis Subject ka Mind Map upload karna hai?',
+    '🛠️ *Admin Upload Panel*\n\nKis Subject me Mind Map add karna hai?',
     {
       parse_mode: 'Markdown',
       ...Markup.inlineKeyboard([
@@ -409,19 +263,16 @@ bot.action(/^adm_sub:(bio|chem|phy)$/, async (ctx) => {
   if (!isAdmin(ctx.from.id)) return ctx.answerCbQuery('Unauthorized');
   await ctx.answerCbQuery();
   const sub = ctx.match[1];
-  return ctx.editMessageText(
-    `Subject: *${SUBJECTS[sub].short}*\nAb Class select karo:`,
-    {
-      parse_mode: 'Markdown',
-      ...Markup.inlineKeyboard([
-        [
-          Markup.button.callback('📘 Class 11', `adm_cls:${sub}:11`),
-          Markup.button.callback('📗 Class 12', `adm_cls:${sub}:12`),
-        ],
-        [Markup.button.callback('❌ Cancel', 'adm_cancel')],
-      ]),
-    }
-  );
+  return ctx.editMessageText(`Subject: *${SUBJECTS[sub].short}*\nAb Class choose karo:`, {
+    parse_mode: 'Markdown',
+    ...Markup.inlineKeyboard([
+      [
+        Markup.button.callback('📘 Class 11', `adm_cls:${sub}:11`),
+        Markup.button.callback('📗 Class 12', `adm_cls:${sub}:12`),
+      ],
+      [Markup.button.callback('❌ Cancel', 'adm_cancel')],
+    ]),
+  });
 });
 
 bot.action(/^adm_cls:(bio|chem|phy):(11|12)$/, async (ctx) => {
@@ -429,11 +280,10 @@ bot.action(/^adm_cls:(bio|chem|phy):(11|12)$/, async (ctx) => {
   await ctx.answerCbQuery();
   const sub = ctx.match[1];
   const cls = ctx.match[2];
-
   adminUploadState.set(ctx.from.id, { subject: sub, classNum: cls });
 
   return ctx.editMessageText(
-    `✅ Selected: *${SUBJECTS[sub].short} — Class ${cls}*\n\n📄 Ab mujhe apni *.txt* ya *.md* file send karo!\n\n💡 *Tip:*\n• File ke saath *Caption* me Chapter ka naam likh sakte ho (e.g. \`Human Reproduction\`), warna bot automatically file ke pehle \`# Heading\` ya filename se naam le lega.\n• Cancel karne ke liye /cancel bhejo.`,
+    `✅ Selected: *${SUBJECTS[sub].short} — Class ${cls}*\n\n📄 Ab apni *.txt* ya *.md* file send karo!\n\n💡 *Tip:* Caption me Chapter name likh sakte ho, warna bot pehle \`# Heading\` ya file name se automatically naam le lega.`,
     { parse_mode: 'Markdown' }
   );
 });
@@ -446,33 +296,26 @@ bot.action('adm_cancel', async (ctx) => {
 
 bot.command('cancel', (ctx) => {
   adminUploadState.delete(ctx.from.id);
-  return ctx.reply('❌ Action cancelled.');
+  return ctx.reply('❌ Cancelled.');
 });
 
-// Receive .txt / .md Document from Admin
 bot.on('document', async (ctx) => {
   if (!isAdmin(ctx.from.id)) return;
   const state = adminUploadState.get(ctx.from.id);
-  if (!state) {
-    return ctx.reply('ℹ️ Mind map upload karne ke liye pehle /upload command chalao.');
-  }
+  if (!state) return ctx.reply('ℹ️ Upload karne ke liye pehle /upload bhejo.');
 
   const doc = ctx.message.document;
   const fileName = doc.file_name || 'chapter.txt';
-  if (!fileName.toLowerCase().endsWith('.txt') && !fileName.toLowerCase().endsWith('.md')) {
-    return ctx.reply('⚠️ Sirf `.txt` ya `.md` file hi send karo!');
+  if (!/\.(txt|md)$/i.test(fileName)) {
+    return ctx.reply('⚠️ Sirf `.txt` ya `.md` file bhejo!');
   }
 
   try {
     const fileLink = await ctx.telegram.getFileLink(doc.file_id);
     const response = await fetch(fileLink.href);
     const content = await response.text();
+    if (!content.trim()) return ctx.reply('⚠️ File khali hai!');
 
-    if (!content.trim()) {
-      return ctx.reply('⚠️ Ye file khali hai!');
-    }
-
-    // Chapter Title priority: Caption -> First "# Heading" -> File Name
     let title = (ctx.message.caption || '').trim();
     if (!title) {
       const headingMatch = content.match(/^#\s+(.+)$/m);
@@ -482,65 +325,72 @@ bot.on('document', async (ctx) => {
     }
 
     const chapters = loadChapters();
-    const newChapter = {
+    chapters.push({
       id: 'ch_' + Date.now().toString(36),
       subject: state.subject,
       classNum: state.classNum,
       title,
       content,
-    };
-
-    chapters.push(newChapter);
+    });
     saveChapters(chapters);
     adminUploadState.delete(ctx.from.id);
 
-    const mapUrl = `${WEBAPP_URL}/mindmap/${newChapter.id}`;
-    const kb = mapUrl.startsWith('https://')
-      ? Markup.inlineKeyboard([[Markup.button.webApp('👀 Preview Mind Map', mapUrl)]])
+    const kb = WEBAPP_URL.startsWith('https://')
+      ? Markup.inlineKeyboard([[Markup.button.webApp('👀 Open Mini App', WEBAPP_URL)]])
       : undefined;
 
     return ctx.reply(
-      `🎉 *Mind Map Successfully Live!*\n\n📖 *Chapter:* ${title}\n📚 *Section:* ${SUBJECTS[state.subject].short} (Class ${state.classNum})\n\nStudents ab /start karke ise padh sakte hain!`,
+      `🎉 *Uploaded & Live in Mini App!*\n\n📖 *Chapter:* ${title}\n📚 *Section:* ${SUBJECTS[state.subject].short} (Class ${state.classNum})`,
       { parse_mode: 'Markdown', ...kb }
     );
   } catch (err) {
-    console.error('Upload error:', err);
-    return ctx.reply('❌ File process karne me error aaya. Dobara try karo.');
+    console.error(err);
+    return ctx.reply('❌ File read karne me error aaya.');
   }
 });
 
-// Admin Delete Chapter Command
+// Admin Delete Chapter
 bot.command('delete', (ctx) => {
-  if (!isAdmin(ctx.from.id)) return ctx.reply('⛔ Sirf Admin ke liye.');
+  if (!isAdmin(ctx.from.id)) return ctx.reply('⛔ Admin only.');
   const chapters = loadChapters();
-  if (chapters.length === 0) return ctx.reply('Koi chapter nahi hai delete karne ke liye.');
-
-  const buttons = chapters.map((ch) => [
-    Markup.button.callback(
-      `🗑️ ${ch.title} (${SUBJECTS[ch.subject].short} ${ch.classNum})`,
-      `del:${ch.id}`
-    ),
-  ]);
-  return ctx.reply('👇 Kaunsa chapter delete karna hai?', Markup.inlineKeyboard(buttons));
+  if (!chapters.length) return ctx.reply('Koi chapter nahi hai.');
+  return ctx.reply(
+    '🗑️ Kaunsa chapter delete karna hai?',
+    Markup.inlineKeyboard(
+      chapters.map((ch) => [
+        Markup.button.callback(`🗑️ ${ch.title} (${ch.subject.toUpperCase()} ${ch.classNum})`, `del:${ch.id}`),
+      ])
+    )
+  );
 });
 
 bot.action(/^del:(.+)$/, async (ctx) => {
   if (!isAdmin(ctx.from.id)) return ctx.answerCbQuery('Unauthorized');
   const id = ctx.match[1];
-  const chapters = loadChapters();
-  const updated = chapters.filter((c) => c.id !== id);
-  saveChapters(updated);
+  saveChapters(loadChapters().filter((c) => c.id !== id));
   await ctx.answerCbQuery('Deleted!');
-  return ctx.editMessageText('✅ Chapter delete kar diya gaya.');
+  return ctx.editMessageText('✅ Chapter Mini App se hata diya gaya.');
 });
 
-// ---------------- START SERVER + BOT ----------------
-app.listen(PORT, () => {
-  console.log(`🌐 Mini App Server running on port ${PORT}`);
-});
+// ---------------- LAUNCH ----------------
+app.listen(PORT, () => console.log(`🌐 Mini App Server running on port ${PORT}`));
 
-bot.launch().then(() => {
-  console.log('🤖 NEET Mind Map Bot is running!');
+bot.launch().then(async () => {
+  console.log('🤖 Bot launched!');
+  // Auto-set bottom-left Telegram Menu Button to open Mini App directly
+  if (WEBAPP_URL.startsWith('https://')) {
+    try {
+      await bot.telegram.setChatMenuButton({
+        menuButton: {
+          type: 'web_app',
+          text: '🧠 Mind Maps',
+          web_app: { url: WEBAPP_URL },
+        },
+      });
+    } catch (e) {
+      console.log('Menu button note:', e.message);
+    }
+  }
 });
 
 process.once('SIGINT', () => bot.stop('SIGINT'));
